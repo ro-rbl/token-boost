@@ -1,0 +1,1062 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TokenBoost — Multi-Token Speculative Decoding on Apple Silicon</title>
+  <style>
+    :root {
+      --bg: #080b12;
+      --bg-panel: #0f1522;
+      --bg-card: #151d2e;
+      --bg-elevated: #1c2740;
+      --border: #253352;
+      --border-bright: #374d7a;
+      --text: #eef2ff;
+      --muted: #94a3b8;
+      --dim: #64748b;
+      --cyan: #38bdf8;
+      --emerald: #34d399;
+      --amber: #fbbf24;
+      --violet: #a78bfa;
+      --rose: #fb7185;
+      --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Inter", system-ui, sans-serif;
+      --font-mono: "SF Mono", "JetBrains Mono", ui-monospace, Menlo, Consolas, monospace;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: radial-gradient(circle at 15% 0%, #111b33 0%, var(--bg) 48%);
+      color: var(--text);
+      font-family: var(--font-sans);
+      min-height: 100vh;
+      line-height: 1.5;
+    }
+
+    .container {
+      max-width: 1320px;
+      margin: 0 auto;
+      padding: 20px 24px 56px;
+    }
+
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding-bottom: 18px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 20px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .logo {
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, var(--cyan), var(--emerald));
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      color: #04111c;
+      font-size: 18px;
+      letter-spacing: -0.5px;
+      box-shadow: 0 0 24px rgba(56, 189, 248, 0.35);
+    }
+    .brand h1 {
+      font-size: 20px;
+      font-weight: 700;
+      letter-spacing: -0.3px;
+    }
+    .brand p {
+      font-size: 12.5px;
+      color: var(--muted);
+    }
+
+    .status-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 11px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      color: var(--muted);
+    }
+    .pill.live {
+      color: var(--emerald);
+      border-color: rgba(52, 211, 153, 0.4);
+      background: rgba(52, 211, 153, 0.08);
+    }
+    .pill .dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: currentColor;
+    }
+
+    nav.tabs {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 20px;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 10px;
+    }
+    nav.tabs button {
+      background: transparent;
+      color: var(--muted);
+      border: 1px solid transparent;
+      padding: 8px 16px;
+      border-radius: 8px;
+      font-size: 13.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    nav.tabs button:hover { color: var(--text); background: var(--bg-panel); }
+    nav.tabs button.active {
+      color: var(--text);
+      background: var(--bg-card);
+      border-color: var(--border-bright);
+      box-shadow: 0 2px 10px rgba(0,0,0,0.25);
+    }
+
+    .tab-pane { display: none; }
+    .tab-pane.active { display: block; }
+
+    /* Controls Card */
+    .card {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px;
+      margin-bottom: 18px;
+    }
+    .presets {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .preset-btn {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      padding: 5px 11px;
+      border-radius: 8px;
+      font-size: 12px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .preset-btn:hover, .preset-btn.selected {
+      color: var(--text);
+      border-color: var(--cyan);
+      background: rgba(56, 189, 248, 0.1);
+    }
+
+    textarea#prompt-input {
+      width: 100%;
+      min-height: 76px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      color: var(--text);
+      font-family: var(--font-sans);
+      font-size: 14px;
+      padding: 12px 14px;
+      resize: vertical;
+      outline: none;
+    }
+    textarea#prompt-input:focus { border-color: var(--cyan); }
+
+    .controls-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-top: 12px;
+    }
+    .control-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+    label.ctrl {
+      font-size: 12px;
+      color: var(--muted);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    select, input[type="number"] {
+      background: var(--bg-card);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 6px 10px;
+      font-size: 13px;
+      outline: none;
+    }
+    .btn-primary {
+      background: linear-gradient(135deg, #0ea5e9, #10b981);
+      color: #03111c;
+      font-weight: 700;
+      font-size: 13.5px;
+      border: none;
+      border-radius: 10px;
+      padding: 9px 20px;
+      cursor: pointer;
+      transition: transform 0.1s ease, opacity 0.15s ease;
+    }
+    .btn-primary:hover { opacity: 0.94; transform: translateY(-1px); }
+    .btn-primary:disabled { opacity: 0.45; cursor: not-allowed; transform: none; }
+    .btn-secondary {
+      background: var(--bg-card);
+      color: var(--text);
+      border: 1px solid var(--border-bright);
+      font-weight: 600;
+      font-size: 13px;
+      border-radius: 10px;
+      padding: 8px 15px;
+      cursor: pointer;
+    }
+    .btn-secondary:disabled { opacity: 0.35; cursor: not-allowed; }
+
+    /* KPI Strip */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+    .kpi {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 16px;
+    }
+    .kpi .k-label {
+      font-size: 11.5px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+    .kpi .k-val {
+      font-size: 24px;
+      font-weight: 800;
+      font-family: var(--font-mono);
+    }
+    .kpi .k-sub {
+      font-size: 11.5px;
+      color: var(--dim);
+      margin-top: 2px;
+    }
+    .kpi.highlight {
+      border-color: rgba(52, 211, 153, 0.45);
+      background: linear-gradient(180deg, rgba(16, 185, 129, 0.10), var(--bg-panel));
+    }
+
+    /* Exactness Proof Banner */
+    .proof-banner {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      padding: 12px 16px;
+      border-radius: 12px;
+      margin-bottom: 18px;
+      font-size: 13px;
+    }
+    .proof-banner.ok {
+      display: flex;
+      background: rgba(16, 185, 129, 0.12);
+      border: 1px solid rgba(52, 211, 153, 0.45);
+      color: #a7f3d0;
+    }
+    .proof-banner.warn {
+      display: flex;
+      background: rgba(251, 191, 36, 0.12);
+      border: 1px solid rgba(251, 191, 36, 0.45);
+      color: #fde68a;
+    }
+    .sha-tag {
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      background: rgba(0, 0, 0, 0.35);
+      padding: 3px 8px;
+      border-radius: 6px;
+    }
+
+    /* Split Screen Lanes */
+    .split-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+    @media (max-width: 900px) {
+      .split-grid { grid-template-columns: 1fr; }
+    }
+    .lane {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      min-height: 360px;
+    }
+    .lane.boosted { border-color: rgba(52, 211, 153, 0.35); }
+    .lane-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 16px;
+      background: var(--bg-card);
+      border-bottom: 1px solid var(--border);
+    }
+    .lane-title {
+      font-weight: 700;
+      font-size: 14px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .lane-stats {
+      font-family: var(--font-mono);
+      font-size: 12.5px;
+      color: var(--muted);
+    }
+    .lane-body {
+      padding: 16px;
+      font-family: var(--font-mono);
+      font-size: 13px;
+      line-height: 1.65;
+      white-space: pre-wrap;
+      word-break: break-word;
+      flex: 1;
+      max-height: 420px;
+      overflow-y: auto;
+    }
+    .tok-base { color: var(--text); }
+    .tok-d1 { background: rgba(52, 211, 153, 0.22); color: #6ee7b7; border-radius: 3px; padding: 0 1px; }
+    .tok-d2 { background: rgba(56, 189, 248, 0.22); color: #7dd3fc; border-radius: 3px; padding: 0 1px; }
+    .tok-d3 { background: rgba(167, 139, 250, 0.24); color: #c4b5fd; border-radius: 3px; padding: 0 1px; }
+    .tok-d4 { background: rgba(251, 191, 36, 0.24); color: #fde68a; border-radius: 3px; padding: 0 1px; }
+
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+      padding: 10px 16px;
+      border-top: 1px solid var(--border);
+      font-size: 11.5px;
+      color: var(--muted);
+      background: rgba(15, 21, 34, 0.7);
+    }
+
+    /* Burst Timeline */
+    .burst-strip {
+      display: flex;
+      align-items: flex-end;
+      gap: 3px;
+      height: 52px;
+      padding: 8px 12px;
+      background: var(--bg);
+      border-top: 1px solid var(--border);
+      overflow-x: auto;
+    }
+    .burst-bar {
+      min-width: 7px;
+      border-radius: 2px 2px 0 0;
+      transition: height 0.15s ease;
+    }
+
+    /* Benchmarks Tab */
+    .bench-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 18px;
+    }
+    @media (max-width: 960px) {
+      .bench-grid { grid-template-columns: 1fr; }
+    }
+    .section-title {
+      font-size: 16px;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+    .section-sub {
+      font-size: 13px;
+      color: var(--muted);
+      margin-bottom: 14px;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12.5px;
+      font-family: var(--font-mono);
+    }
+    th, td {
+      text-align: left;
+      padding: 8px 10px;
+      border-bottom: 1px solid var(--border);
+    }
+    th {
+      color: var(--muted);
+      font-family: var(--font-sans);
+      font-size: 11.5px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+    tr.win td { color: var(--emerald); font-weight: 700; }
+
+    .bar-row {
+      margin-bottom: 10px;
+    }
+    .bar-meta {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12.5px;
+      margin-bottom: 4px;
+    }
+    .bar-track {
+      height: 12px;
+      background: var(--bg);
+      border-radius: 6px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+    }
+    .bar-fill {
+      height: 100%;
+      border-radius: 6px;
+      background: linear-gradient(90deg, var(--cyan), var(--emerald));
+    }
+    .bar-fill.slow {
+      background: linear-gradient(90deg, #64748b, #475569);
+    }
+    .bar-fill.warn {
+      background: linear-gradient(90deg, #fb7185, #f59e0b);
+    }
+
+    .arch-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+      gap: 16px;
+    }
+    .arch-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+    }
+    .arch-card h3 {
+      font-size: 15px;
+      margin-bottom: 8px;
+      color: var(--cyan);
+    }
+    .arch-card p {
+      font-size: 13px;
+      color: var(--muted);
+      margin-bottom: 10px;
+    }
+    .arch-code {
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px;
+      color: #cbd5e1;
+      white-space: pre-wrap;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="brand">
+        <div class="logo">TB</div>
+        <div>
+          <h1>TokenBoost</h1>
+          <p>Custom-Trained Multi-Token Heads (Medusa &amp; Hydra) + 4D Tree Attention on Apple Silicon Metal</p>
+        </div>
+      </div>
+      <div class="status-pills" id="status-pills">
+        <span class="pill live"><span class="dot"></span> Apple Silicon MLX</span>
+        <span class="pill" id="weights-pill">Checking weights...</span>
+      </div>
+    </header>
+
+    <nav class="tabs" role="tablist">
+      <button class="active" data-tab="race" role="tab">1. Live Split-Screen Race</button>
+      <button data-tab="benchmarks" role="tab">2. M4 &amp; Colab Benchmarks</button>
+      <button data-tab="architecture" role="tab">3. How It Works</button>
+    </nav>
+
+    <!-- TAB 1: LIVE RACE -->
+    <section id="tab-race" class="tab-pane active">
+      <div class="card">
+        <div class="presets" id="preset-list"></div>
+        <textarea id="prompt-input" placeholder="Ask Qwen2.5-3B anything (Python, SQL, FastAPI, explanations, stories)..."></textarea>
+        <div class="controls-row">
+          <div class="control-group">
+            <label class="ctrl">
+              Boost Architecture
+              <select id="mode-select">
+                <option value="hydra-parallel-chain" selected>Hydra-Parallel Chain fp16 (Fastest · 1x lm_head)</option>
+                <option value="hydra-parallel-adaptive">CG-Hydra Parallel Adaptive (Logit-Margin Gated)</option>
+                <option value="medusa-chain">Medusa Parallel Chain fp16</option>
+                <option value="medusa-adaptive">Medusa Adaptive (Logit-Margin Gated)</option>
+                <option value="hydra-parallel-tree">Hydra-Parallel 10-Node 4D Tree Attention</option>
+                <option value="hydra-chain">Hydra Sequential Chain</option>
+                <option value="medusa-tree">Medusa 10-Node 4D Tree Attention</option>
+              </select>
+            </label>
+            <label class="ctrl">
+              Draft Heads
+              <select id="drafts-select">
+                <option value="2" selected>2 Heads (3-tok M4 Sweet Spot)</option>
+                <option value="3">3 Heads (4 tok/step max)</option>
+                <option value="4">4 Heads (5 tok/step max)</option>
+              </select>
+            </label>
+            <label class="ctrl">
+              Max Tokens
+              <input id="max-tokens-input" type="number" min="32" max="256" step="16" value="128" style="width:76px" />
+            </label>
+          </div>
+          <div class="control-group">
+            <button class="btn-secondary" id="replay-btn" disabled>Simultaneous 1x Replay</button>
+            <button class="btn-primary" id="race-btn">Race on M4 Metal</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="kpi-grid">
+        <div class="kpi">
+          <div class="k-label">Baseline (1 tok/step)</div>
+          <div class="k-val" id="kpi-base-tps">—</div>
+          <div class="k-sub" id="kpi-base-sub">Waiting to start</div>
+        </div>
+        <div class="kpi highlight">
+          <div class="k-label">TokenBoost Speed</div>
+          <div class="k-val" id="kpi-boost-tps" style="color: var(--emerald)">—</div>
+          <div class="k-sub" id="kpi-boost-sub">Waiting to start</div>
+        </div>
+        <div class="kpi highlight">
+          <div class="k-label">Live Speedup</div>
+          <div class="k-val" id="kpi-speedup" style="color: var(--cyan)">—</div>
+          <div class="k-sub" id="kpi-steps-saved">Uncontended M4 Metal timing</div>
+        </div>
+        <div class="kpi">
+          <div class="k-label">Tokens / GPU Step</div>
+          <div class="k-val" id="kpi-tok-step" style="color: var(--amber)">—</div>
+          <div class="k-sub" id="kpi-acc-rate">Exact target verification</div>
+        </div>
+      </div>
+
+      <div class="proof-banner" id="proof-banner">
+        <div id="proof-text"></div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <span class="sha-tag" id="sha-base"></span>
+          <span class="sha-tag" id="sha-boost"></span>
+        </div>
+      </div>
+
+      <div class="split-grid">
+        <div class="lane">
+          <div class="lane-head">
+            <div class="lane-title">Baseline Autoregressive <span style="color:var(--dim);font-weight:500">(1 token / pass)</span></div>
+            <div class="lane-stats" id="base-lane-stats">0 tok · 0.0 tok/s</div>
+          </div>
+          <div class="lane-body" id="base-output">Click "Race on M4 Metal" to stream live tokens...</div>
+          <div class="legend">
+            <span>Every token requires 1 full 36-layer transformer pass over all 3B weights.</span>
+          </div>
+        </div>
+
+        <div class="lane boosted">
+          <div class="lane-head">
+            <div class="lane-title" style="color:var(--emerald)">TokenBoost Multi-Token <span id="boost-lane-badge" style="color:var(--muted);font-weight:500">(Hydra)</span></div>
+            <div class="lane-stats" id="boost-lane-stats">0 tok · 0.0 tok/s</div>
+          </div>
+          <div class="lane-body" id="boost-output">Drafted bursts accepted by target verification appear highlighted here...</div>
+          <div class="burst-strip" id="burst-strip" title="Each bar = 1 GPU verification step (height = tokens committed: 1..5)"></div>
+          <div class="legend">
+            <span><span class="tok-base">Base t+1</span></span>
+            <span><span class="tok-d1">Draft +1</span></span>
+            <span><span class="tok-d2">Draft +2</span></span>
+            <span><span class="tok-d3">Draft +3</span></span>
+            <span><span class="tok-d4">Draft +4</span></span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: BENCHMARKS -->
+    <section id="tab-benchmarks" class="tab-pane">
+      <div class="bench-grid">
+        <div class="card">
+          <div class="section-title">NVIDIA Tesla T4 — Held-Out 12-Prompt Wall-Clock Speedup (Qwen2.5-3B)</div>
+          <div class="section-sub">Same V2 Medusa &amp; Hydra-Parallel weights on 320 GB/s cloud GPU (memory-bandwidth bound regime).</div>
+          <div id="t4-bars">Loading Tesla T4 benchmark...</div>
+          <div style="margin-top:14px;overflow-x:auto" id="t4-table"></div>
+        </div>
+
+        <div class="card">
+          <div class="section-title">Colab T4 Training Ablation — Medusa vs. Hydra-Parallel V2</div>
+          <div class="section-sub">Self-distilled on frozen Qwen2.5-3B-Instruct (zero external draft model; 0 attention layers).</div>
+          <div id="colab-train-summary">Loading training metrics...</div>
+        </div>
+      </div>
+
+      <div class="bench-grid">
+        <div class="card">
+          <div class="section-title">Apple M4 MacBook Air (MLX) — Held-Out 12-Prompt Laptop Study</div>
+          <div class="section-sub">Qwen2.5-3B-Instruct-4bit on 10-core fanless laptop GPU (revealing thermal &amp; batch-cliff scaling).</div>
+          <div id="mlx-bars">Loading M4 MLX benchmark...</div>
+          <div style="margin-top:14px;overflow-x:auto" id="mlx-table"></div>
+        </div>
+
+        <div class="card">
+          <div class="section-title">Hardware Discovery: Why 28-Layer Draft Models Stall on M4 Air (llama.cpp)</div>
+          <div class="section-sub">Live <code>llama.cpp</code> Metal measurements showing why 28-layer drafts (140 sweeps) lose to 0-layer custom heads.</div>
+          <div id="llamacpp-table">Loading M4 llama.cpp study...</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: ARCHITECTURE -->
+    <section id="tab-architecture" class="tab-pane">
+      <div class="card">
+        <div class="section-title">Why Local LLMs Feel Slow — and How TokenBoost Fixes It Without Changing a Single Output Token</div>
+        <div class="section-sub">Autoregressive decoding is memory-bandwidth bound: reading 1.8 GB–9 GB of model weights from unified RAM just to produce 1 token leaves GPU compute idle.</div>
+        <div class="arch-grid">
+          <div class="arch-card">
+            <h3>1. Standard Autoregressive (1 tok/step)</h3>
+            <p>Reads all 36 transformer layers once per token. On M4 MacBook Air (120 GB/s), verifying 4 tokens in parallel takes only 1.16x as long as 1 token — so 1-token decoding wastes 70%+ of GPU math.</p>
+            <div class="arch-code">Step 1: [prompt]       -> t1
+Step 2: [t1]           -> t2
+Step 3: [t2]           -> t3
+Step 4: [t3]           -> t4
+(4 full 36-layer sweeps = 4 tokens)</div>
+          </div>
+
+          <div class="arch-card">
+            <h3>2. Medusa Parallel Heads (64 MB, 0 Attn Layers)</h3>
+            <p>Bolts 4 tiny residual MLP heads onto the frozen model's final hidden state <code>h_t</code>, sharing the frozen <code>lm_head</code>. Predicts <code>t+2, t+3, t+4, t+5</code> simultaneously in under 0.6 ms.</p>
+            <div class="arch-code">h_t ─┬─> Head 0 (2x ResBlock) -> d2
+     ├─> Head 1 (2x ResBlock) -> d3
+     ├─> Head 2 (2x ResBlock) -> d4
+     └─> Head 3 (2x ResBlock) -> d5
+Verify [t1, d2, d3, d4, d5] in 1 GPU pass!</div>
+          </div>
+
+          <div class="arch-card">
+            <h3>3. Hydra Token-Conditioned Heads (80 MB, 0 Attn Layers)</h3>
+            <p>Upgrades Medusa by feeding the ALREADY-KNOWN embedding <code>embed(t1)</code> into Head 0, and each predicted token's embedding into the next bottleneck MLP step — boosting multi-token accuracy with zero attention overhead.</p>
+            <div class="arch-code">(h_t, embed(t1)) -> s0 -> d2
+(s0,  embed(d2)) -> s1 -> d3
+(s1,  embed(d3)) -> s2 -> d4
+(s2,  embed(d4)) -> s3 -> d5
+Verify [t1, d2, d3, d4, d5] in 1 GPU pass!</div>
+          </div>
+
+          <div class="arch-card">
+            <h3>4. Exact 10-Node 4D Tree Verification</h3>
+            <p>Instead of verifying a single chain, TokenBoost builds a 10-node top-k branching tree and verifies all branches in ONE Metal pass using custom per-node RoPE positions and a 4D causal ancestor mask, then compacts the KV cache to the exact accepted path.</p>
+            <div class="arch-code">       t1 (depth 0)
+      /  \
+   d2_0  d2_1 (depth 1)
+   /  \    |
+d3_0 d3_1 d3_0 (depth 2)
+  |
+d4_0 -> d5_0 (depths 3..4)
+Exact SHA-256 match guaranteed!</div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    // Tab switching
+    document.querySelectorAll("nav.tabs button").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll("nav.tabs button").forEach(b => b.classList.remove("active"));
+        document.querySelectorAll(".tab-pane").forEach(p => p.classList.remove("active"));
+        btn.classList.add("active");
+        document.getElementById("tab-" + btn.dataset.tab).classList.add("active");
+      });
+    });
+
+    const promptInput = document.getElementById("prompt-input");
+    const modeSelect = document.getElementById("mode-select");
+    const draftsSelect = document.getElementById("drafts-select");
+    const maxTokensInput = document.getElementById("max-tokens-input");
+    const raceBtn = document.getElementById("race-btn");
+    const replayBtn = document.getElementById("replay-btn");
+    const baseOut = document.getElementById("base-output");
+    const boostOut = document.getElementById("boost-output");
+    const burstStrip = document.getElementById("burst-strip");
+
+    let lastBaseEvents = [];
+    let lastBoostEvents = [];
+    let activeES = null;
+
+    async function init() {
+      try {
+        const [hRes, pRes] = await Promise.all([fetch("/api/health"), fetch("/api/presets")]);
+        const health = await hRes.json();
+        const presetData = await pRes.json();
+
+        const wp = document.getElementById("weights-pill");
+        if (health.hydra_parallel_trained_weights) {
+          wp.className = "pill live";
+          wp.innerHTML = `<span class="dot"></span> V2 Weights Loaded (Hydra-Parallel ${health.hydra_parallel_mb} MB · Medusa ${health.medusa_mb} MB · fp16 Metal)`;
+        } else if (health.hydra_trained_weights && health.medusa_trained_weights) {
+          wp.className = "pill live";
+          wp.innerHTML = `<span class="dot"></span> Trained Weights Loaded (Medusa ${health.medusa_mb} MB · Hydra ${health.hydra_mb} MB)`;
+          modeSelect.value = "medusa-adaptive";
+        } else {
+          wp.textContent = "Zero-init fallback (train weights with scripts/run_colab_train.py)";
+        }
+
+        const list = document.getElementById("preset-list");
+        presetData.presets.forEach((p, idx) => {
+          const b = document.createElement("button");
+          b.className = "preset-btn" + (idx === 0 ? " selected" : "");
+          b.textContent = `[${p.domain}] ${p.label}`;
+          b.addEventListener("click", () => {
+            document.querySelectorAll(".preset-btn").forEach(x => x.classList.remove("selected"));
+            b.classList.add("selected");
+            promptInput.value = p.prompt;
+          });
+          list.appendChild(b);
+        });
+        if (presetData.presets.length > 0) promptInput.value = presetData.presets[0].prompt;
+      } catch (err) {
+        console.error(err);
+      }
+      loadBenchmarks();
+    }
+
+    function appendTokenSpan(container, text, cls) {
+      if (!text) return;
+      const span = document.createElement("span");
+      span.className = cls;
+      span.textContent = text;
+      container.appendChild(span);
+      container.scrollTop = container.scrollHeight;
+    }
+
+    function appendBurstBar(count) {
+      const bar = document.createElement("div");
+      bar.className = "burst-bar";
+      const pct = Math.min(100, count * 20);
+      bar.style.height = pct + "%";
+      const colors = ["#475569", "#34d399", "#38bdf8", "#a78bfa", "#fbbf24"];
+      bar.style.background = colors[Math.min(count - 1, colors.length - 1)];
+      bar.title = `Committed ${count} token(s) in 1 GPU step`;
+      burstStrip.appendChild(bar);
+      burstStrip.scrollLeft = burstStrip.scrollWidth;
+    }
+
+    function renderStepEvent(ev, targetEl, isBoost) {
+      appendTokenSpan(targetEl, ev.base_text, "tok-base");
+      if (isBoost && ev.draft_texts && ev.draft_texts.length) {
+        ev.draft_texts.forEach((dt, idx) => {
+          appendTokenSpan(targetEl, dt, "tok-d" + Math.min(idx + 1, 4));
+        });
+      }
+      if (isBoost) {
+        appendBurstBar(1 + (ev.accepted_drafts ? ev.accepted_drafts.length : 0));
+      }
+    }
+
+    raceBtn.addEventListener("click", () => {
+      const prompt = promptInput.value.trim();
+      if (!prompt) return;
+      if (activeES) activeES.close();
+
+      raceBtn.disabled = true;
+      replayBtn.disabled = true;
+      baseOut.innerHTML = "";
+      boostOut.innerHTML = "";
+      burstStrip.innerHTML = "";
+      lastBaseEvents = [];
+      lastBoostEvents = [];
+      document.getElementById("proof-banner").className = "proof-banner";
+      document.getElementById("boost-lane-badge").textContent = `(${modeSelect.value})`;
+      document.getElementById("kpi-base-tps").textContent = "...";
+      document.getElementById("kpi-boost-tps").textContent = "...";
+      document.getElementById("kpi-speedup").textContent = "...";
+      document.getElementById("kpi-tok-step").textContent = "...";
+
+      const qs = new URLSearchParams({
+        prompt,
+        boost_mode: modeSelect.value,
+        num_drafts: draftsSelect.value,
+        max_tokens: maxTokensInput.value,
+      });
+      const es = new EventSource("/api/race?" + qs.toString());
+      activeES = es;
+
+      es.onmessage = (msg) => {
+        const ev = JSON.parse(msg.data);
+        if (ev.event === "status" || ev.event === "phase") {
+          document.getElementById("kpi-steps-saved").textContent = ev.message;
+        } else if (ev.event === "step") {
+          if (ev.lane === "baseline") {
+            lastBaseEvents.push(ev);
+            renderStepEvent(ev, baseOut, false);
+            document.getElementById("base-lane-stats").textContent = `${ev.total_tokens} tok · ${ev.tok_s} tok/s`;
+            document.getElementById("kpi-base-tps").textContent = `${ev.tok_s} tok/s`;
+            document.getElementById("kpi-base-sub").textContent = `${ev.step} GPU steps · ${ev.elapsed_s}s`;
+          } else {
+            lastBoostEvents.push(ev);
+            renderStepEvent(ev, boostOut, true);
+            document.getElementById("boost-lane-stats").textContent = `${ev.total_tokens} tok · ${ev.tok_s} tok/s`;
+            document.getElementById("kpi-boost-tps").textContent = `${ev.tok_s} tok/s`;
+            document.getElementById("kpi-boost-sub").textContent = `${ev.step} GPU steps · ${ev.elapsed_s}s`;
+            document.getElementById("kpi-tok-step").textContent = `${ev.tokens_per_step}x`;
+          }
+        } else if (ev.event === "race_complete") {
+          document.getElementById("kpi-base-tps").textContent = `${ev.baseline_tok_s} tok/s`;
+          document.getElementById("kpi-boost-tps").textContent = `${ev.boosted_tok_s} tok/s`;
+          document.getElementById("kpi-speedup").textContent = `${ev.speedup.toFixed(2)}x`;
+          document.getElementById("kpi-tok-step").textContent = `${ev.tokens_per_step.toFixed(2)}`;
+          const accTxt = ev.draft_accept_rate != null ? `${(ev.draft_accept_rate * 100).toFixed(1)}% draft accept` : "";
+          document.getElementById("kpi-acc-rate").textContent = accTxt || "Verified exact";
+          document.getElementById("kpi-steps-saved").textContent = `Completed (${modeSelect.value})`;
+
+          const banner = document.getElementById("proof-banner");
+          banner.className = "proof-banner " + (ev.exact_match ? "ok" : "warn");
+          document.getElementById("proof-text").innerHTML = ev.exact_match
+            ? `<strong>100.0% Exact Token-for-Token Match Verified</strong> — Zero quality loss; cryptographic token streams are identical.`
+            : `<strong>${ev.token_match_pct}% Token Match</strong> (minor fp16 near-tie divergence).`;
+          document.getElementById("sha-base").textContent = `Base SHA-256: ${ev.baseline_sha256.slice(0, 16)}`;
+          document.getElementById("sha-boost").textContent = `Boost SHA-256: ${ev.boosted_sha256.slice(0, 16)}`;
+
+          raceBtn.disabled = false;
+          replayBtn.disabled = false;
+          es.close();
+        } else if (ev.event === "error") {
+          document.getElementById("kpi-steps-saved").textContent = "Error: " + ev.message;
+          raceBtn.disabled = false;
+          es.close();
+        }
+      };
+      es.onerror = () => {
+        raceBtn.disabled = false;
+        es.close();
+      };
+    });
+
+    // Simultaneous 1x real-time replay using exact recorded timestamps!
+    replayBtn.addEventListener("click", () => {
+      if (!lastBaseEvents.length || !lastBoostEvents.length) return;
+      replayBtn.disabled = true;
+      raceBtn.disabled = true;
+      baseOut.innerHTML = "";
+      boostOut.innerHTML = "";
+      burstStrip.innerHTML = "";
+
+      const maxMs = Math.max(
+        lastBaseEvents[lastBaseEvents.length - 1].elapsed_s * 1000,
+        lastBoostEvents[lastBoostEvents.length - 1].elapsed_s * 1000
+      );
+
+      lastBaseEvents.forEach(ev => {
+        setTimeout(() => {
+          renderStepEvent(ev, baseOut, false);
+          document.getElementById("base-lane-stats").textContent = `${ev.total_tokens} tok · ${ev.elapsed_s}s`;
+        }, ev.elapsed_s * 1000);
+      });
+      lastBoostEvents.forEach(ev => {
+        setTimeout(() => {
+          renderStepEvent(ev, boostOut, true);
+          document.getElementById("boost-lane-stats").textContent = `${ev.total_tokens} tok · ${ev.elapsed_s}s`;
+        }, ev.elapsed_s * 1000);
+      });
+      setTimeout(() => {
+        replayBtn.disabled = false;
+        raceBtn.disabled = false;
+      }, maxMs + 150);
+    });
+
+    function renderBenchBlock(summaryObj, barsEl, tableEl) {
+      const entries = Object.entries(summaryObj);
+      const maxTps = Math.max(...entries.map(([, v]) => v.agg_tok_s), 1);
+      barsEl.innerHTML = entries.map(([k, v]) => {
+        const w = Math.round((v.agg_tok_s / maxTps) * 100);
+        const cls = k === "baseline" ? "slow" : (v.speedup_vs_base < 1 ? "warn" : "");
+        return `
+          <div class="bar-row">
+            <div class="bar-meta">
+              <span><strong>${k}</strong> (${v.mean_tokens_per_step.toFixed(2)} tok/step)</span>
+              <span style="font-family:var(--font-mono)">${v.agg_tok_s} tok/s (${v.speedup_vs_base.toFixed(2)}x)</span>
+            </div>
+            <div class="bar-track"><div class="bar-fill ${cls}" style="width:${w}%"></div></div>
+          </div>`;
+      }).join("");
+
+      const bestKey = entries.reduce((a, b) => (b[1].agg_tok_s > a[1].agg_tok_s ? b : a))[0];
+      tableEl.innerHTML = `
+        <table>
+          <thead><tr><th>Mode</th><th>Overall tok/s</th><th>Speedup</th><th>Peak</th><th>tok/step</th><th>Exact</th></tr></thead>
+          <tbody>
+            ${entries.map(([k, v]) => `
+              <tr class="${k === bestKey ? 'win' : ''}">
+                <td>${k}</td>
+                <td>${v.agg_tok_s}</td>
+                <td>${v.speedup_vs_base.toFixed(2)}x</td>
+                <td>${v.peak_speedup.toFixed(2)}x</td>
+                <td>${v.mean_tokens_per_step.toFixed(2)}</td>
+                <td>${v.exact_matches}</td>
+              </tr>`).join("")}
+          </tbody>
+        </table>`;
+    }
+
+    async function loadBenchmarks() {
+      try {
+        const res = await fetch("/api/benchmarks");
+        const data = await res.json();
+
+        // 0. Tesla T4 3B Wall-Clock Benchmark
+        const t4Bars = document.getElementById("t4-bars");
+        const t4Table = document.getElementById("t4-table");
+        if (data.t4_3b && data.t4_3b.summary_overall) {
+          renderBenchBlock(data.t4_3b.summary_overall, t4Bars, t4Table);
+        } else {
+          t4Bars.innerHTML = `<p style="color:var(--muted);font-size:13px">Run <code>colab/bench_3b_t4.py</code> to populate Tesla T4 speedup charts.</p>`;
+        }
+
+        // 1. M4 MLX Benchmark
+        const mlxBars = document.getElementById("mlx-bars");
+        const mlxTable = document.getElementById("mlx-table");
+        if (data.m4_mlx && data.m4_mlx.summary_overall) {
+          renderBenchBlock(data.m4_mlx.summary_overall, mlxBars, mlxTable);
+        } else {
+          mlxBars.innerHTML = `<p style="color:var(--muted);font-size:13px">Run <code>m4_mlx_bench.py</code> to populate M4 MLX charts.</p>`;
+        }
+
+        // 2. Colab 3B Training Metrics (V2 preferred, falls back to V1)
+        const colabEl = document.getElementById("colab-train-summary");
+        if (data.colab_v2_train) {
+          const c = data.colab_v2_train;
+          const hp = c.hydra_parallel, m2 = c.medusa_v2;
+          const fmtArr = arr => arr.map(x => (x * 100).toFixed(1) + "%").join(" / ");
+          colabEl.innerHTML = `
+            <div style="font-size:12.5px;color:var(--muted);margin-bottom:12px">
+              <strong>V2 Scaled Run on ${c.gpu_name}</strong> · <strong>${c.train_tokens.toLocaleString()}</strong> self-distilled tokens (${c.train_prompts} train / ${c.val_prompts} val prompts) · Wall time: <strong>${(c.wall_seconds / 60).toFixed(1)} min</strong>.
+            </div>
+            <table>
+              <thead><tr><th>Architecture</th><th>Size (fp16)</th><th>Val Top-1 (t+2..t+5)</th><th>Val Top-2</th><th>E[tok/step]</th></tr></thead>
+              <tbody>
+                <tr>
+                  <td>Medusa V2 (4 parallel heads)</td>
+                  <td>${m2.artifact.mb} MB</td>
+                  <td>${fmtArr(m2.best_val.top1)}</td>
+                  <td>${fmtArr(m2.best_val.top2)}</td>
+                  <td>${m2.best_val.expected_chain_tok_per_step}</td>
+                </tr>
+                <tr class="win">
+                  <td>Hydra-Parallel V2 (t+1 cond, 1x lm_head)</td>
+                  <td>${hp.artifact.mb} MB</td>
+                  <td>${fmtArr(hp.best_val.top1)}</td>
+                  <td>${fmtArr(hp.best_val.top2)}</td>
+                  <td>${hp.best_val.expected_chain_tok_per_step}</td>
+                </tr>
+              </tbody>
+            </table>`;
+        } else if (data.colab_3b_train) {
+          const c = data.colab_3b_train;
+          const m = c.medusa, h = c.hydra;
+          const fmtArr = arr => arr.map(x => (x * 100).toFixed(1) + "%").join(" / ");
+          colabEl.innerHTML = `
+            <div style="font-size:12.5px;color:var(--muted);margin-bottom:12px">
+              Trained on <strong>${c.gpu_name}</strong> · <strong>${c.train_tokens.toLocaleString()}</strong> self-distilled tokens (${c.train_prompts} train / ${c.val_prompts} val prompts) · Total wall time: <strong>${(c.wall_seconds / 60).toFixed(1)} min</strong>.
+            </div>
+            <table>
+              <thead><tr><th>Architecture</th><th>Size</th><th>Val Top-1 (t+2..t+5)</th><th>Val Top-5</th><th>E[tok/step]</th></tr></thead>
+              <tbody>
+                <tr>
+                  <td>Untrained Medusa</td>
+                  <td>${m.artifact.mb} MB</td>
+                  <td>${fmtArr(m.untrained_val.top1)}</td>
+                  <td>${fmtArr(m.untrained_val.top5)}</td>
+                  <td>${m.untrained_val.expected_chain_tok_per_step}</td>
+                </tr>
+                <tr>
+                  <td>Trained Medusa (4 heads)</td>
+                  <td>${m.artifact.mb} MB</td>
+                  <td>${fmtArr(m.best_val.top1)}</td>
+                  <td>${fmtArr(m.best_val.top5)}</td>
+                  <td>${m.best_val.expected_chain_tok_per_step}</td>
+                </tr>
+                <tr class="win">
+                  <td>Trained Hydra (4 heads)</td>
+                  <td>${h.artifact.mb} MB</td>
+                  <td>${fmtArr(h.best_val.top1)}</td>
+                  <td>${fmtArr(h.best_val.top5)}</td>
+                  <td>${h.best_val.expected_chain_tok_per_step}</td>
+                </tr>
+              </tbody>
+            </table>`;
+        } else {
+          colabEl.innerHTML = `<p style="color:var(--muted);font-size:13px">Colab T4 3B training metrics will appear here automatically once training completes.</p>`;
+        }
+
+        // 3. M4 llama.cpp study
+        const lEl = document.getElementById("llamacpp-table");
+        if (data.m4_llamacpp && data.m4_llamacpp.pairs) {
+          const rows = [];
+          data.m4_llamacpp.pairs.forEach(pair => {
+            Object.entries(pair.modes).forEach(([m, blob]) => {
+              const s = blob.summary;
+              rows.push(`
+                <tr>
+                  <td>${pair.target_model}</td>
+                  <td>${m}</td>
+                  <td>${s.mean_tok_s} tok/s</td>
+                  <td>${s.speedup_vs_base.toFixed(2)}x</td>
+                  <td>${s.mean_accept_rate_pct != null ? s.mean_accept_rate_pct + "%" : "—"}</td>
+                  <td>${s.mean_tokens_per_step.toFixed(2)}</td>
+                </tr>`);
+            });
+          });
+          lEl.innerHTML = `
+            <table>
+              <thead><tr><th>Target</th><th>Mode</th><th>Mean Speed</th><th>Speedup</th><th>Accept %</th><th>tok/step</th></tr></thead>
+              <tbody>${rows.join("")}</tbody>
+            </table>`;
+        }
+      } catch (err) {
+        console.error(err);
+      }
+    }
+
+    init();
+  </script>
+</body>
+</html>

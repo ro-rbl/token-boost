@@ -1,0 +1,13 @@
+__pycache__/
+*.pyc
+*.pyo
+.pytest_cache/
+.venv/
+weights/
+results/*.log
+*.gguf
+*.pt
+*.safetensors
+*.tar.gz
+.DS_Store
+

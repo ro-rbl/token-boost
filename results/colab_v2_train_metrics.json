@@ -1,0 +1,474 @@
+{
+  "gpu_name": "Tesla T4",
+  "base_model": "Qwen/Qwen2.5-3B-Instruct",
+  "hidden_size": 2048,
+  "num_heads": 4,
+  "train_prompts": 1170,
+  "val_prompts": 58,
+  "train_tokens": 172166,
+  "val_tokens": 8957,
+  "gen_seconds": 784.3,
+  "extract_seconds": 123.5,
+  "hydra_parallel": {
+    "params": 39889920,
+    "train_seconds": 965.4,
+    "best_val": {
+      "val_loss": 4.6646,
+      "top1": [
+        0.5309,
+        0.3617,
+        0.2769,
+        0.2077
+      ],
+      "top2": [
+        0.6289,
+        0.4402,
+        0.3493,
+        0.2731
+      ],
+      "top5": [
+        0.7231,
+        0.5311,
+        0.4352,
+        0.3565
+      ],
+      "expected_chain_tok_per_step": 2.129
+    },
+    "history": [
+      {
+        "epoch": 1,
+        "train_loss": 16.1737,
+        "val_loss": 4.4238,
+        "top1": [
+          0.486,
+          0.3003,
+          0.2132,
+          0.1583
+        ],
+        "top2": [
+          0.5942,
+          0.39,
+          0.2964,
+          0.2286
+        ],
+        "top5": [
+          0.7084,
+          0.5066,
+          0.4033,
+          0.3349
+        ],
+        "expected_chain_tok_per_step": 1.865
+      },
+      {
+        "epoch": 2,
+        "train_loss": 11.8439,
+        "val_loss": 4.2424,
+        "top1": [
+          0.514,
+          0.3312,
+          0.2406,
+          0.177
+        ],
+        "top2": [
+          0.6254,
+          0.4192,
+          0.3193,
+          0.2479
+        ],
+        "top5": [
+          0.7321,
+          0.5331,
+          0.4286,
+          0.3536
+        ],
+        "expected_chain_tok_per_step": 1.974
+      },
+      {
+        "epoch": 4,
+        "train_loss": 7.2628,
+        "val_loss": 4.3416,
+        "top1": [
+          0.5257,
+          0.3498,
+          0.2604,
+          0.1915
+        ],
+        "top2": [
+          0.6254,
+          0.4365,
+          0.3366,
+          0.2597
+        ],
+        "top5": [
+          0.728,
+          0.5347,
+          0.4342,
+          0.3597
+        ],
+        "expected_chain_tok_per_step": 2.06
+      },
+      {
+        "epoch": 6,
+        "train_loss": 4.8222,
+        "val_loss": 4.5382,
+        "top1": [
+          0.5247,
+          0.3519,
+          0.2636,
+          0.1974
+        ],
+        "top2": [
+          0.6257,
+          0.435,
+          0.3403,
+          0.2674
+        ],
+        "top5": [
+          0.726,
+          0.5295,
+          0.4361,
+          0.3603
+        ],
+        "expected_chain_tok_per_step": 2.078
+      },
+      {
+        "epoch": 8,
+        "train_loss": 3.8177,
+        "val_loss": 4.6255,
+        "top1": [
+          0.5291,
+          0.3587,
+          0.271,
+          0.2054
+        ],
+        "top2": [
+          0.6298,
+          0.4411,
+          0.3448,
+          0.2678
+        ],
+        "top5": [
+          0.7259,
+          0.531,
+          0.433,
+          0.3596
+        ],
+        "expected_chain_tok_per_step": 2.11
+      },
+      {
+        "epoch": 10,
+        "train_loss": 3.4096,
+        "val_loss": 4.6574,
+        "top1": [
+          0.5315,
+          0.3608,
+          0.2758,
+          0.2072
+        ],
+        "top2": [
+          0.628,
+          0.4401,
+          0.3501,
+          0.2713
+        ],
+        "top5": [
+          0.7247,
+          0.5293,
+          0.4337,
+          0.3545
+        ],
+        "expected_chain_tok_per_step": 2.128
+      },
+      {
+        "epoch": 12,
+        "train_loss": 3.3125,
+        "val_loss": 4.6646,
+        "top1": [
+          0.5309,
+          0.3617,
+          0.2769,
+          0.2077
+        ],
+        "top2": [
+          0.6289,
+          0.4402,
+          0.3493,
+          0.2731
+        ],
+        "top5": [
+          0.7231,
+          0.5311,
+          0.4352,
+          0.3565
+        ],
+        "expected_chain_tok_per_step": 2.129
+      }
+    ],
+    "artifact": {
+      "path": "/content/token_boost_v2/hydra_parallel_qwen25_3b_v2.safetensors",
+      "filename": "hydra_parallel_qwen25_3b_v2.safetensors",
+      "bytes": 79782800,
+      "mb": 76.09,
+      "sha256": "82ff7f26d6540e02c1d850c43f46e95618a7557ef073c5a171207cff66a2168a",
+      "num_tensors": 32,
+      "chunks": [
+        {
+          "name": "hydra_parallel_qwen25_3b_v2.part000",
+          "remote_path": "/content/token_boost_v2/hydra_parallel_qwen25_3b_v2_chunks/hydra_parallel_qwen25_3b_v2.part000",
+          "bytes": 20971520,
+          "sha256": "bf4b160e5419e5fbcf49d0438bafcb89afa3735753b1a026152b06681f253e14"
+        },
+        {
+          "name": "hydra_parallel_qwen25_3b_v2.part001",
+          "remote_path": "/content/token_boost_v2/hydra_parallel_qwen25_3b_v2_chunks/hydra_parallel_qwen25_3b_v2.part001",
+          "bytes": 20971520,
+          "sha256": "6fa59f8bb9959039dd28e00db68e65b0d683ea441840bf7b6f44098d93b152f3"
+        },
+        {
+          "name": "hydra_parallel_qwen25_3b_v2.part002",
+          "remote_path": "/content/token_boost_v2/hydra_parallel_qwen25_3b_v2_chunks/hydra_parallel_qwen25_3b_v2.part002",
+          "bytes": 20971520,
+          "sha256": "6429aaea5c7252ed755d5a9c84dcbad3bb268eb957be1aa9c4cfa0835e3d101a"
+        },
+        {
+          "name": "hydra_parallel_qwen25_3b_v2.part003",
+          "remote_path": "/content/token_boost_v2/hydra_parallel_qwen25_3b_v2_chunks/hydra_parallel_qwen25_3b_v2.part003",
+          "bytes": 16868240,
+          "sha256": "84b31b7afd009cc233a2febc7931ec63ff28dc12d47253c3db17b7a3fe24aaa8"
+        }
+      ]
+    }
+  },
+  "medusa_v2": {
+    "params": 33587200,
+    "train_seconds": 913.9,
+    "best_val": {
+      "val_loss": 4.6637,
+      "top1": [
+        0.4863,
+        0.3333,
+        0.2557,
+        0.1947
+      ],
+      "top2": [
+        0.5845,
+        0.413,
+        0.3256,
+        0.2579
+      ],
+      "top5": [
+        0.689,
+        0.5121,
+        0.4198,
+        0.3465
+      ],
+      "expected_chain_tok_per_step": 2.015
+    },
+    "history": [
+      {
+        "epoch": 1,
+        "train_loss": 17.1067,
+        "val_loss": 4.7764,
+        "top1": [
+          0.4258,
+          0.2621,
+          0.1832,
+          0.1297
+        ],
+        "top2": [
+          0.5325,
+          0.3503,
+          0.2588,
+          0.1916
+        ],
+        "top5": [
+          0.6495,
+          0.4625,
+          0.3622,
+          0.2976
+        ],
+        "expected_chain_tok_per_step": 1.718
+      },
+      {
+        "epoch": 2,
+        "train_loss": 13.237,
+        "val_loss": 4.546,
+        "top1": [
+          0.457,
+          0.2901,
+          0.2128,
+          0.1542
+        ],
+        "top2": [
+          0.5616,
+          0.3828,
+          0.2868,
+          0.2206
+        ],
+        "top5": [
+          0.6761,
+          0.4947,
+          0.3915,
+          0.3253
+        ],
+        "expected_chain_tok_per_step": 1.829
+      },
+      {
+        "epoch": 4,
+        "train_loss": 9.3564,
+        "val_loss": 4.472,
+        "top1": [
+          0.4733,
+          0.3183,
+          0.2367,
+          0.1742
+        ],
+        "top2": [
+          0.5785,
+          0.4034,
+          0.3151,
+          0.2487
+        ],
+        "top5": [
+          0.6878,
+          0.5124,
+          0.4135,
+          0.3464
+        ],
+        "expected_chain_tok_per_step": 1.925
+      },
+      {
+        "epoch": 6,
+        "train_loss": 6.844,
+        "val_loss": 4.5531,
+        "top1": [
+          0.4788,
+          0.3252,
+          0.2454,
+          0.1838
+        ],
+        "top2": [
+          0.5845,
+          0.4107,
+          0.321,
+          0.2501
+        ],
+        "top5": [
+          0.6893,
+          0.5137,
+          0.419,
+          0.344
+        ],
+        "expected_chain_tok_per_step": 1.969
+      },
+      {
+        "epoch": 8,
+        "train_loss": 5.3034,
+        "val_loss": 4.6194,
+        "top1": [
+          0.4826,
+          0.3291,
+          0.2534,
+          0.1905
+        ],
+        "top2": [
+          0.585,
+          0.4132,
+          0.3256,
+          0.2543
+        ],
+        "top5": [
+          0.6901,
+          0.5135,
+          0.4202,
+          0.346
+        ],
+        "expected_chain_tok_per_step": 2.0
+      },
+      {
+        "epoch": 10,
+        "train_loss": 4.5397,
+        "val_loss": 4.6581,
+        "top1": [
+          0.4845,
+          0.3329,
+          0.2543,
+          0.1944
+        ],
+        "top2": [
+          0.5857,
+          0.4132,
+          0.3261,
+          0.2561
+        ],
+        "top5": [
+          0.6912,
+          0.5127,
+          0.4196,
+          0.3457
+        ],
+        "expected_chain_tok_per_step": 2.01
+      },
+      {
+        "epoch": 12,
+        "train_loss": 4.2861,
+        "val_loss": 4.6637,
+        "top1": [
+          0.4863,
+          0.3333,
+          0.2557,
+          0.1947
+        ],
+        "top2": [
+          0.5845,
+          0.413,
+          0.3256,
+          0.2579
+        ],
+        "top5": [
+          0.689,
+          0.5121,
+          0.4198,
+          0.3465
+        ],
+        "expected_chain_tok_per_step": 2.015
+      }
+    ],
+    "artifact": {
+      "path": "/content/token_boost_v2/medusa_qwen25_3b_v2.safetensors",
+      "filename": "medusa_qwen25_3b_v2.safetensors",
+      "bytes": 67176672,
+      "mb": 64.06,
+      "sha256": "11c18a523a6a51d8b3426f3975aee1c82c12496fe782fa03ef73f130d7fdfe72",
+      "num_tensors": 24,
+      "chunks": [
+        {
+          "name": "medusa_qwen25_3b_v2.part000",
+          "remote_path": "/content/token_boost_v2/medusa_qwen25_3b_v2_chunks/medusa_qwen25_3b_v2.part000",
+          "bytes": 20971520,
+          "sha256": "dddb3ecbe03f1a3b30f6ea5ba02ebf7f9f856c6e5e4bd944950e1956b54b970d"
+        },
+        {
+          "name": "medusa_qwen25_3b_v2.part001",
+          "remote_path": "/content/token_boost_v2/medusa_qwen25_3b_v2_chunks/medusa_qwen25_3b_v2.part001",
+          "bytes": 20971520,
+          "sha256": "c7ccf37674af72e0d661393be2aabe0a8cac230cb0d4334b50739ea33c1b4b09"
+        },
+        {
+          "name": "medusa_qwen25_3b_v2.part002",
+          "remote_path": "/content/token_boost_v2/medusa_qwen25_3b_v2_chunks/medusa_qwen25_3b_v2.part002",
+          "bytes": 20971520,
+          "sha256": "e88703772d979122951c7e95e60d8c2764c908b6b4a00add6117e62e73e2cd06"
+        },
+        {
+          "name": "medusa_qwen25_3b_v2.part003",
+          "remote_path": "/content/token_boost_v2/medusa_qwen25_3b_v2_chunks/medusa_qwen25_3b_v2.part003",
+          "bytes": 4262112,
+          "sha256": "87d848dadc45b6eee3f255f403ffa9f73f8fb41d25ce9ba860a0cf2959d9e0b9"
+        }
+      ]
+    }
+  },
+  "peak_vram_gb": 6.3,
+  "wall_seconds": 2905.4
+}

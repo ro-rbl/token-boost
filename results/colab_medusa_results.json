@@ -1,0 +1,159 @@
+{
+  "gpu": "Tesla T4 (Colab)",
+  "target_model": "Qwen/Qwen2.5-Coder-1.5B-Instruct (float32)",
+  "draft_model": "Qwen/Qwen2.5-Coder-0.5B-Instruct (float32, 942.3 MB fp16)",
+  "medusa_heads": "3 heads x (2x ResBlock + LayerNorm -> shared frozen lm_head), 14.17M params (27.04 MB fp16)",
+  "self_distill_train_tokens": 11270,
+  "self_distill_val_tokens": 1193,
+  "train_seconds": 285.4,
+  "untrained_val_top1": [
+    0.0193,
+    0.0184,
+    0.0268
+  ],
+  "untrained_val_top5": [
+    0.1551,
+    0.0721,
+    0.0889
+  ],
+  "trained_val_top1": [
+    0.3982,
+    0.2523,
+    0.1735
+  ],
+  "trained_val_top5": [
+    0.5784,
+    0.4023,
+    0.3194
+  ],
+  "averages_over_8_unseen_prompts": {
+    "base_tok_s": 23.863,
+    "medusa_chain_tok_s": 25.488,
+    "medusa_chain_speedup": 1.068,
+    "medusa_chain_tok_step": 1.45,
+    "medusa_chain_match_pct": 100.0,
+    "medusa_tree_tok_s": 24.812,
+    "medusa_tree_speedup": 1.04,
+    "medusa_tree_tok_step": 1.65,
+    "medusa_tree_match_pct": 100.0,
+    "draft_0_5b_tok_s": 19.25,
+    "draft_0_5b_speedup": 0.807,
+    "draft_0_5b_tok_step": 3.966,
+    "draft_0_5b_acc_pct": 74.737,
+    "draft_0_5b_match_pct": 100.0
+  },
+  "per_prompt": [
+    {
+      "id": "py_lru_ttl",
+      "base_tok_s": 23.3,
+      "medusa_chain_tok_s": 25.2,
+      "medusa_chain_tok_step": 1.39,
+      "medusa_chain_match_pct": 100.0,
+      "medusa_tree_tok_s": 23.4,
+      "medusa_tree_tok_step": 1.57,
+      "medusa_tree_match_pct": 100.0,
+      "draft_0_5b_tok_s": 18.7,
+      "draft_0_5b_tok_step": 3.81,
+      "draft_0_5b_acc_pct": 70.8,
+      "draft_0_5b_match_pct": 100.0
+    },
+    {
+      "id": "py_token_bucket",
+      "base_tok_s": 23.3,
+      "medusa_chain_tok_s": 30.5,
+      "medusa_chain_tok_step": 1.7,
+      "medusa_chain_match_pct": 100.0,
+      "medusa_tree_tok_s": 29.2,
+      "medusa_tree_tok_step": 1.98,
+      "medusa_tree_match_pct": 100.0,
+      "draft_0_5b_tok_s": 21.7,
+      "draft_0_5b_tok_step": 4.44,
+      "draft_0_5b_acc_pct": 86.1,
+      "draft_0_5b_match_pct": 100.0
+    },
+    {
+      "id": "fastapi_crud",
+      "base_tok_s": 25.0,
+      "medusa_chain_tok_s": 29.2,
+      "medusa_chain_tok_step": 1.67,
+      "medusa_chain_match_pct": 100.0,
+      "medusa_tree_tok_s": 30.0,
+      "medusa_tree_tok_step": 1.95,
+      "medusa_tree_match_pct": 100.0,
+      "draft_0_5b_tok_s": 20.1,
+      "draft_0_5b_tok_step": 4.32,
+      "draft_0_5b_acc_pct": 84.5,
+      "draft_0_5b_match_pct": 100.0
+    },
+    {
+      "id": "pytest_suite",
+      "base_tok_s": 23.3,
+      "medusa_chain_tok_s": 23.3,
+      "medusa_chain_tok_step": 1.38,
+      "medusa_chain_match_pct": 100.0,
+      "medusa_tree_tok_s": 23.6,
+      "medusa_tree_tok_step": 1.55,
+      "medusa_tree_match_pct": 100.0,
+      "draft_0_5b_tok_s": 18.4,
+      "draft_0_5b_tok_step": 3.72,
+      "draft_0_5b_acc_pct": 70.3,
+      "draft_0_5b_match_pct": 100.0
+    },
+    {
+      "id": "sql_window",
+      "base_tok_s": 22.8,
+      "medusa_chain_tok_s": 26.3,
+      "medusa_chain_tok_step": 1.52,
+      "medusa_chain_match_pct": 100.0,
+      "medusa_tree_tok_s": 26.1,
+      "medusa_tree_tok_step": 1.72,
+      "medusa_tree_match_pct": 100.0,
+      "draft_0_5b_tok_s": 19.8,
+      "draft_0_5b_tok_step": 4.21,
+      "draft_0_5b_acc_pct": 80.3,
+      "draft_0_5b_match_pct": 100.0
+    },
+    {
+      "id": "json_schema_refactor",
+      "base_tok_s": 24.2,
+      "medusa_chain_tok_s": 24.3,
+      "medusa_chain_tok_step": 1.4,
+      "medusa_chain_match_pct": 100.0,
+      "medusa_tree_tok_s": 23.4,
+      "medusa_tree_tok_step": 1.55,
+      "medusa_tree_match_pct": 100.0,
+      "draft_0_5b_tok_s": 18.6,
+      "draft_0_5b_tok_step": 3.9,
+      "draft_0_5b_acc_pct": 72.6,
+      "draft_0_5b_match_pct": 100.0
+    },
+    {
+      "id": "bugfix_patch",
+      "base_tok_s": 24.6,
+      "medusa_chain_tok_s": 23.2,
+      "medusa_chain_tok_step": 1.33,
+      "medusa_chain_match_pct": 100.0,
+      "medusa_tree_tok_s": 22.7,
+      "medusa_tree_tok_step": 1.55,
+      "medusa_tree_match_pct": 100.0,
+      "draft_0_5b_tok_s": 20.1,
+      "draft_0_5b_tok_step": 4.0,
+      "draft_0_5b_acc_pct": 75.0,
+      "draft_0_5b_match_pct": 100.0
+    },
+    {
+      "id": "explain_spec_decoding",
+      "base_tok_s": 24.4,
+      "medusa_chain_tok_s": 21.9,
+      "medusa_chain_tok_step": 1.21,
+      "medusa_chain_match_pct": 100.0,
+      "medusa_tree_tok_s": 20.1,
+      "medusa_tree_tok_step": 1.33,
+      "medusa_tree_match_pct": 100.0,
+      "draft_0_5b_tok_s": 16.6,
+      "draft_0_5b_tok_step": 3.33,
+      "draft_0_5b_acc_pct": 58.3,
+      "draft_0_5b_match_pct": 100.0
+    }
+  ]
+}
