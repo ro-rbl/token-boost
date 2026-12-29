@@ -24,6 +24,7 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 STATIC_DIR = Path(__file__).resolve().parent / "static"
+CHARTS_DIR = ROOT / "docs" / "charts"
 RESULTS_DIR = ROOT / "results"
 WEIGHTS_DIR = ROOT / "weights"
 
@@ -91,6 +92,8 @@ PRESET_PROMPTS: list[dict[str, str]] = [
 app = FastAPI(title="TokenBoost — Multi-Token LLM Speed Booster", version="1.0.0")
 if STATIC_DIR.is_dir():
     app.mount("/static", StaticFiles(directory=str(STATIC_DIR)), name="static")
+if CHARTS_DIR.is_dir():
+    app.mount("/charts", StaticFiles(directory=str(CHARTS_DIR)), name="charts")
 
 _ENGINE_LOCK = threading.Lock()
 _ENGINE: Any = None

@@ -613,6 +613,15 @@
 
     <!-- TAB 2: BENCHMARKS -->
     <section id="tab-benchmarks" class="tab-pane">
+      <div class="card">
+        <div class="section-title">Visual Benchmark Infographics (Tesla T4 &amp; Apple Silicon M4)</div>
+        <div class="section-sub">Generated directly from verified benchmark JSONs in <code>results/</code>.</div>
+        <div style="display:grid;grid-template-columns:1fr;gap:14px">
+          <img src="/charts/m4_hardware_discovery.svg" alt="Apple M4 Hardware Discovery" style="width:100%;border-radius:10px;border:1px solid var(--border)" />
+          <img src="/charts/t4_speedup_chart.svg" alt="NVIDIA Tesla T4 12-Prompt Speedup" style="width:100%;border-radius:10px;border:1px solid var(--border)" />
+        </div>
+      </div>
+
       <div class="bench-grid">
         <div class="card">
           <div class="section-title">NVIDIA Tesla T4 — Held-Out 12-Prompt Wall-Clock Speedup (Qwen2.5-3B)</div>
@@ -647,8 +656,9 @@
     <!-- TAB 3: ARCHITECTURE -->
     <section id="tab-architecture" class="tab-pane">
       <div class="card">
-        <div class="section-title">Why Local LLMs Feel Slow — and How TokenBoost Fixes It Without Changing a Single Output Token</div>
-        <div class="section-sub">Autoregressive decoding is memory-bandwidth bound: reading 1.8 GB–9 GB of model weights from unified RAM just to produce 1 token leaves GPU compute idle.</div>
+        <div class="section-title">How Multi-Token Burst Verification Works (Visual Diagram)</div>
+        <div class="section-sub">Every drafted token is verified in a single GPU pass against the frozen target model — guaranteeing an identical SHA-256 token stream.</div>
+        <img src="/charts/how_it_works_burst.svg" alt="How TokenBoost Works Diagram" style="width:100%;border-radius:10px;border:1px solid var(--border);margin-bottom:18px" />
         <div class="arch-grid">
           <div class="arch-card">
             <h3>1. Standard Autoregressive (1 tok/step)</h3>

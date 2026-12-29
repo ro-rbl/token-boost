@@ -6,6 +6,10 @@ Built for **Syntax Hacks 2026** by `ro-rbl`.
 
 ![TokenBoost Desktop UI](docs/screenshots/desktop_1280.png)
 
+## How It Works (Visual Diagram)
+
+![How TokenBoost Multi-Token Burst Verification Works](docs/charts/how_it_works_burst.svg)
+
 ---
 
 ## Why TokenBoost Exists
@@ -47,7 +51,10 @@ All benchmarks evaluate the exact same **12 held-out prompts** (6 unseen coding/
 
 *(Top coding prompts on T4: `py_token_bucket` **1.42x**, `pytest_suite` **1.41x**, `bugfix_intervals` **1.34x**, `py_lru_ttl` **1.30x**, `math_probability` **1.29x**, `product_checklist` **1.28x**—every single one verified 100.0% bit-exact.)*
 
+![NVIDIA Tesla T4 12-Prompt Speedup Chart](docs/charts/t4_speedup_chart.svg)
+
 ### 3. Apple M4 MacBook Air (MLX Metal, `Qwen2.5-3B-Instruct-4bit`)
+![Apple Silicon M4 Hardware Discovery](docs/charts/m4_hardware_discovery.svg)
 - **Live Split-Screen Demo (`is_palindrome`, `hydra-parallel-chain k=2`):** **`43.7 -> 66.64 tok/s` (`1.525x` speedup, `2.087 tok/step`, identical SHA-256 `71e170a96abec24a...`)**!
 - **Cool M4 Air coding prompts:** `py_token_bucket` **`59.9 tok/s` (`1.26x`, 100% exact)**; `fastapi_crud` **`62.1 tok/s` (`1.30x`, 100% exact)** with adaptive gating.
 - **M4 Sub-Millisecond Micro-Profile Findings:**
@@ -66,11 +73,18 @@ Full experiment artifacts live in [`results/`](results/) and [`COMPARISON.md`](C
 uv venv --python 3.12 .venv
 uv pip install --python .venv/bin/python mlx mlx-lm fastapi uvicorn pytest httpx
 
-# 2. (Optional) Train custom Medusa & Hydra-Parallel weights on Google Colab T4 (~45 min)
-python3 scripts/run_colab_v2.py --session token-boost-v2 --epochs 12 --code-prompts 600 --general-prompts 600
+# 2. Download pre-trained V2 weights from GitHub Releases (~140 MB total, 10 seconds!)
+mkdir -p weights
+gh release download v1.0.0 -R ro-rbl/token-boost -D weights
 
-# 3. Launch the live Split-Screen Race & Benchmark Dashboard at http://127.0.0.1:8000
+#    (Or train your own from scratch on Google Colab T4 in ~45 min:)
+#    python3 scripts/run_colab_v2.py --session token-boost-v2 --epochs 12 --code-prompts 600 --general-prompts 600
+
+# 3. Launch the live Split-Screen Web Race & Benchmark Dashboard at http://127.0.0.1:8000
 ./run_demo.sh
+
+# 4. Or run the live color-coded Terminal Visual Race right in your CLI!
+.venv/bin/python scripts/visual_bench.py
 ```
 
 ### Run Tests & Live Verification
